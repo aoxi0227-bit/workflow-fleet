@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "0.1.0",
+  "balloons": [
+    {
+      "id": "demand-booking",
+      "name": "订舱",
+      "kind": "需求大类",
+      "parentId": null,
+      "childIds": ["booking-entry"],
+      "core": false
+    },
+    {
+      "id": "booking-entry",
+      "name": "订舱入口",
+      "kind": "特异",
+      "parentId": "demand-booking",
+      "childIds": ["branch-dg", "derived-browser"],
+      "core": true,
+      "skillFile": "skills/订舱入口.md",
+      "version": "1.0.0"
+    },
+    {
+      "id": "branch-dg",
+      "name": "危险品订舱",
+      "kind": "特异",
+      "parentId": "booking-entry",
+      "childIds": [],
+      "core": false
+    },
+    {
+      "id": "derived-browser",
+      "name": "派生·浏览器",
+      "kind": "派生",
+      "parentId": "booking-entry",
+      "childIds": [],
+      "core": false,
+      "derivedFrom": "browser",
+      "baseUpdated": true,
+      "diffSummary": "基准「浏览器」从 1.1.0 更新到 1.2.0，补充了登录后截图留证。派生版仍是 1.1.0 的内容，尚未并入。",
+      "skillFile": "skills/派生-浏览器.md",
+      "version": "1.0.0"
+    },
+    {
+      "id": "demand-station",
+      "name": "货站查询",
+      "kind": "需求大类",
+      "parentId": null,
+      "childIds": ["station"],
+      "core": false
+    },
+    {
+      "id": "station",
+      "name": "货站状态",
+      "kind": "特异",
+      "parentId": "demand-station",
+      "childIds": [],
+      "core": false
+    },
+    {
+      "id": "demand-mail",
+      "name": "邮件收数",
+      "kind": "需求大类",
+      "parentId": null,
+      "childIds": ["mail"],
+      "core": false
+    },
+    {
+      "id": "mail",
+      "name": "邮件收取",
+      "kind": "特异",
+      "parentId": "demand-mail",
+      "childIds": [],
+      "core": false
+    }
+  ],
+  "links": [
+    { "id": "L1", "from": "demand-booking", "to": "booking-entry", "lineType": "加粗" },
+    { "id": "L2", "from": "booking-entry", "to": "branch-dg", "lineType": "加粗" },
+    { "id": "L3", "from": "booking-entry", "to": "derived-browser", "lineType": "普通" },
+    { "id": "L4", "from": "demand-station", "to": "station", "lineType": "普通" },
+    { "id": "L5", "from": "demand-mail", "to": "mail", "lineType": "普通" }
+  ],
+  "parallelGroups": [
+    {
+      "id": "PG1",
+      "name": "并行：货站查询 + 邮件收数",
+      "linkIds": ["L4", "L5"]
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C-1",
+      "when": "首次使用",
+      "question": "这两套追踪 skill 取提单号的地方不一样，请选一套采用。",
+      "options": [
+        { "choice": "A", "skillId": "track-a", "summary": "从工作台甲取提单号，再查轨迹。" },
+        { "choice": "B", "skillId": "track-b", "summary": "从工作台乙取提单号，再查轨迹。" }
+      ],
+      "chosen": null
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "balloon-list.schema.json",
+  "title": "气球清单",
+  "description": "给人看的气球图数据。Agent 不读这张图，只读能力清单指向的 skill 文件。",
+  "type": "object",
+  "required": ["schemaVersion", "balloons", "links"],
+  "properties": {
+    "schemaVersion": { "type": "string", "description": "清单格式版本，例如 0.1.0" },
+    "balloons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/balloon" }
+    },
+    "links": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/link" }
+    },
+    "parallelGroups": {
+      "type": "array",
+      "description": "可同时点亮的并行路径。每组是一组连线 id。",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "linkIds"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "linkIds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "description": "第一次使用时发现的矛盾 skill。conductor 列出 A/B，由用户选一套。",
+      "items": { "$ref": "#/$defs/conflict" }
+    }
+  },
+  "$defs": {
+    "balloon": {
+      "type": "object",
+      "required": ["id", "name", "kind", "parentId", "childIds"],
+      "properties": {
+        "id": { "type": "string", "description": "气球 id" },
+        "name": { "type": "string", "description": "中文名" },
+        "kind": {
+          "type": "string",
+          "enum": ["需求大类", "特异", "公共", "派生"],
+          "description": "气球种类。需求大类是第一层。"
+        },
+        "parentId": { "type": ["string", "null"], "description": "父节点气球 id，第一层为 null" },
+        "childIds": { "type": "array", "items": { "type": "string" }, "description": "子节点气球 id" },
+        "core": { "type": "boolean", "description": "核心 skill 标记。已固化则为 true" },
+        "derivedFrom": { "type": ["string", "null"], "description": "派生关系：来源公共 skill 的 id" },
+        "baseUpdated": { "type": "boolean", "description": "基准更新标记。true 时标黄" },
+        "diffSummary": { "type": "string", "description": "diff 摘要，给人点开查看" },
+        "skillFile": { "type": "string", "description": "对应 skill markdown 的相对路径" },
+        "version": { "type": "string" },
+        "uses": { "type": "integer", "minimum": 0, "description": "使用次数。无日志时为 0" }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["id", "from", "to", "lineType"],
+      "properties": {
+        "id": { "type": "string" },
+        "from": { "type": "string", "description": "起点气球 id" },
+        "to": { "type": "string", "description": "终点气球 id" },
+        "lineType": {
+          "type": "string",
+          "enum": ["普通", "加粗"],
+          "description": "加粗表示焊死：连到核心，或从核心岔出的新枝"
+        }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "required": ["id", "when", "question", "options"],
+      "properties": {
+        "id": { "type": "string" },
+        "when": { "type": "string", "enum": ["首次使用"], "description": "在用户第一次使用时提出" },
+        "question": { "type": "string" },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["choice", "skillId", "summary"],
+            "properties": {
+              "choice": { "type": "string", "enum": ["A", "B"] },
+              "skillId": { "type": "string" },
+              "summary": { "type": "string", "description": "这一套 skill 的白话说明" }
+            }
+          }
+        },
+        "chosen": { "type": ["string", "null"], "enum": ["A", "B", null], "description": "用户选定前为 null。选定后未选中的一套退出日常使用，只留痕" }
+      }
+    }
+  }
+}

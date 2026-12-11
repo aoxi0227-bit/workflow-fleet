@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>最小示例 · 气球图</title>
+<style>
+  html,body{margin:0;height:100%;font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;background:#071018;color:#e8eefc}
+  header{padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #243044}
+  h1{font-size:16px;margin:0}
+  button{font:inherit;border:1px solid #3b4d6b;background:#122033;color:#e8eefc;border-radius:8px;padding:5px 10px;cursor:pointer}
+  button.on{background:#065f46;border-color:#34d399}
+  #stage{position:relative;height:calc(100% - 52px)}
+  svg{position:absolute;inset:0;width:100%;height:100%}
+  .ball{position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:700;color:#fff;box-shadow:inset -8px -10px 16px rgba(0,0,0,.25), inset 6px 8px 12px rgba(255,255,255,.28)}
+  .需求大类{background:radial-gradient(circle at 32% 28%,#dbeafe,#3b82f6 50%,#1e3a8a)}
+  .特异{background:radial-gradient(circle at 32% 28%,#fde68a,#f59e0b 50%,#c2410c)}
+  .派生{background:radial-gradient(circle at 32% 28%,#fef9c3,#facc15 55%,#ca8a04);color:#422006}
+  .core{border:6px solid #fff8e7;box-shadow:0 0 0 3px #5c3b12, inset -8px -10px 16px rgba(0,0,0,.25)}
+  .badge{position:absolute;top:-8px;right:-18px;background:#7c2d12;color:#fff7d6;font-size:11px;border-radius:999px;padding:1px 6px;border:1px solid #fff}
+  .diff{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);background:#fef08a;color:#713f12;border:1px solid #a16207;border-radius:999px;font-size:11px;padding:1px 7px;cursor:pointer;white-space:nowrap}
+  .lit{box-shadow:0 0 0 4px #6ee7b7, 0 0 22px 8px rgba(52,211,153,.55)}
+  #side{position:absolute;right:12px;top:12px;width:280px;background:rgba(8,14,28,.92);border:1px solid #334155;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55}
+  #ab{margin-top:8px}
+  #ab button{display:block;width:100%;text-align:left;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>最小示例 · 气球图</h1>
+  <button id="btnParallel">点亮并行路径</button>
+  <span style="font-size:12px;color:#9fb0d0">单文件可打开。清单数据嵌在本页，旁边的 balloons.json 是同一份。</span>
+</header>
+<div id="stage">
+  <svg id="edges"></svg>
+  <div id="side"></div>
+</div>
+<script id="data" type="application/json">
+{
+  "schemaVersion": "0.1.0",
+  "balloons": [
+    {
+      "id": "demand-booking",
+      "name": "订舱",
+      "kind": "需求大类",
+      "parentId": null,
+      "childIds": ["booking-entry"],
+      "core": false
+    },
+    {
+      "id": "booking-entry",
+      "name": "订舱入口",
+      "kind": "特异",
+      "parentId": "demand-booking",
+      "childIds": ["branch-dg", "derived-browser"],
+      "core": true,
+      "skillFile": "skills/订舱入口.md",
+      "version": "1.0.0"
+    },
+    {
+      "id": "branch-dg",
+      "name": "危险品订舱",
+      "kind": "特异",
+      "parentId": "booking-entry",
+      "childIds": [],
+      "core": false
+    },
+    {
+      "id": "derived-browser",
+      "name": "派生·浏览器",
+      "kind": "派生",
+      "parentId": "booking-entry",
+      "childIds": [],
+      "core": false,
+      "derivedFrom": "browser",
+      "baseUpdated": true,
+      "diffSummary": "基准「浏览器」从 1.1.0 更新到 1.2.0，补充了登录后截图留证。派生版仍是 1.1.0 的内容，尚未并入。",
+      "skillFile": "skills/派生-浏览器.md",
+      "version": "1.0.0"
+    },
+    {
+      "id": "demand-station",
+      "name": "货站查询",
+      "kind": "需求大类",
+      "parentId": null,
+      "childIds": ["station"],
+      "core": false
+    },
+    {
+      "id": "station",
+      "name": "货站状态",
+      "kind": "特异",
+      "parentId": "demand-station",
+      "childIds": [],
+      "core": false
+    },
+    {
+      "id": "demand-mail",
+      "name": "邮件收数",
+      "kind": "需求大类",
+      "parentId": null,
+      "childIds": ["mail"],
+      "core": false
+    },
+    {
+      "id": "mail",
+      "name": "邮件收取",
+      "kind": "特异",
+      "parentId": "demand-mail",
+      "childIds": [],
+      "core": false
+    }
+  ],
+  "links": [
+    { "id": "L1", "from": "demand-booking", "to": "booking-entry", "lineType": "加粗" },
+    { "id": "L2", "from": "booking-entry", "to": "branch-dg", "lineType": "加粗" },
+    { "id": "L3", "from": "booking-entry", "to": "derived-browser", "lineType": "普通" },
+    { "id": "L4", "from": "demand-station", "to": "station", "lineType": "普通" },
+    { "id": "L5", "from": "demand-mail", "to": "mail", "lineType": "普通" }
+  ],
+  "parallelGroups": [
+    {
+      "id": "PG1",
+      "name": "并行：货站查询 + 邮件收数",
+      "linkIds": ["L4", "L5"]
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C-1",
+      "when": "首次使用",
+      "question": "这两套追踪 skill 取提单号的地方不一样，请选一套采用。",
+      "options": [
+        { "choice": "A", "skillId": "track-a", "summary": "从工作台甲取提单号，再查轨迹。" },
+        { "choice": "B", "skillId": "track-b", "summary": "从工作台乙取提单号，再查轨迹。" }
+      ],
+      "chosen": null
+    }
+  ]
+}
+
+</script>
+<script>
+const data = JSON.parse(document.getElementById('data').textContent);
+const pos = {
+  'demand-booking':[280,120],
+  'booking-entry':[280,320],
+  'branch-dg':[140,520],
+  'derived-browser':[420,520],
+  'demand-station':[760,120],
+  'station':[760,320],
+  'demand-mail':[1040,120],
+  'mail':[1040,320]
+};
+const radius = { '需求大类':62, '特异':54, '派生':58, '公共':50 };
+let parallel = false;
+let chosen = null;
+
+function byId(id){ return data.balloons.find(b=>b.id===id); }
+
+function render(){
+  const svg = document.getElementById('edges');
+  const stage = document.getElementById('stage');
+  stage.querySelectorAll('.ball').forEach(n=>n.remove());
+  const litLinks = new Set();
+  if(parallel){
+    (data.parallelGroups||[]).forEach(g=>g.linkIds.forEach(id=>litLinks.add(id)));
+  }
+  const lines = [];
+  data.links.forEach(l=>{
+    const a=byId(l.from), b=byId(l.to);
+    const [x1,y1]=pos[a.id], [x2,y2]=pos[b.id];
+    const ra=radius[a.kind]||54, rb=radius[b.kind]||54;
+    const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy)||1;
+    const ux=dx/len, uy=dy/len;
+    const thick = l.lineType==='加粗';
+    const lit = litLinks.has(l.id);
+    const color = lit ? '#34d399' : (thick ? '#f3e0b5' : '#64748b');
+    const w = lit ? 8 : (thick ? 10 : 2.5);
+    if(thick){
+      lines.push(`<line x1="${x1+ux*ra}" y1="${y1+uy*ra}" x2="${x2-ux*rb}" y2="${y2-uy*rb}" stroke="#3f2a12" stroke-width="${w+5}" stroke-linecap="round"/>`);
+    }
+    lines.push(`<line x1="${x1+ux*ra}" y1="${y1+uy*ra}" x2="${x2-ux*rb}" y2="${y2-uy*rb}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`);
+  });
+  svg.innerHTML = lines.join('');
+
+  const litNodes = new Set();
+  if(parallel){
+    data.links.forEach(l=>{ if(litLinks.has(l.id)){ litNodes.add(l.from); litNodes.add(l.to);} });
+  }
+  data.balloons.forEach(b=>{
+    const [x,y]=pos[b.id];
+    const r=radius[b.kind]||54;
+    const el=document.createElement('div');
+    el.className='ball '+b.kind+(b.core?' core':'')+(litNodes.has(b.id)?' lit':'');
+    el.style.width=el.style.height=(r*2)+'px';
+    el.style.left=(x-r)+'px';
+    el.style.top=(y-r)+'px';
+    el.innerHTML = `<div>${b.name}</div>`;
+    if(b.core){ const badge=document.createElement('span'); badge.className='badge'; badge.textContent='核心'; el.appendChild(badge); }
+    if(b.baseUpdated){
+      const d=document.createElement('button');
+      d.className='diff';
+      d.textContent='diff 摘要';
+      d.onclick=(ev)=>{ev.stopPropagation(); show(b,true);};
+      el.appendChild(d);
+    }
+    el.onclick=()=>show(b,false);
+    stage.appendChild(el);
+  });
+  show(null,false);
+}
+
+function show(b, diff){
+  const side=document.getElementById('side');
+  let html='<b>看图</b><p>蓝色是需求大类。橙色是特异 skill。黄色是派生 skill。实心边框加「核心」角标的是核心 skill。加粗线是焊死的连线。</p>';
+  if(b){
+    html = `<b>${b.name}</b><p>种类：${b.kind}${b.core?' · 核心':''}</p>`;
+    if(b.derivedFrom) html += `<p>派生自公共 skill：${b.derivedFrom}</p>`;
+    if(b.diffSummary && (diff || b.baseUpdated)) html += `<p><b>diff 摘要</b><br>${b.diffSummary}</p>`;
+  }
+  const c=(data.conflicts||[])[0];
+  if(c){
+    html += `<div id="ab"><b>第一次使用 · 矛盾选择</b><p>${c.question}</p>`;
+    c.options.forEach(o=>{
+      const mark = chosen===o.choice ? '（已选）' : '';
+      html += `<button data-choice="${o.choice}">${o.choice}. ${o.summary}${mark}</button>`;
+    });
+    if(chosen){
+      const other = chosen==='A'?'B':'A';
+      html += `<p>已采用 ${chosen}。${other} 退出日常使用，只留痕。</p>`;
+    } else {
+      html += `<p>还没选。两条都先标着矛盾待定。</p>`;
+    }
+    html += `</div>`;
+  }
+  side.innerHTML=html;
+  side.querySelectorAll('#ab button').forEach(btn=>{
+    btn.onclick=()=>{ chosen=btn.dataset.choice; show(b,diff); };
+  });
+}
+
+document.getElementById('btnParallel').onclick=()=>{
+  parallel=!parallel;
+  document.getElementById('btnParallel').classList.toggle('on', parallel);
+  render();
+};
+render();
+</script>
+</body>
+</html>

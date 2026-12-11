@@ -1,0 +1,31 @@
+{
+  "note": "脱敏示例。路径是占位符，不含凭据。",
+  "devices": [
+    {"id": "mac", "name": "Mac"},
+    {"id": "windows", "name": "Windows"},
+    {"id": "linux", "name": "Linux"},
+    {"id": "cloud", "name": "云电脑"}
+  ],
+  "agents": [
+    {"id": "dispatcher", "name": "调度入口", "role": "需求沟通、分派与验收"},
+    {"id": "booking", "name": "订舱执行", "role": "订舱"},
+    {"id": "sheet", "name": "表报", "role": "订舱表"},
+    {"id": "tracking", "name": "追踪", "role": "货物轨迹"}
+  ],
+  "skills": [
+    {"id": "browser", "shortName": "浏览器", "class": "通用", "devices": ["mac", "linux"], "agents": ["booking", "tracking"]},
+    {"id": "read-doc", "shortName": "读单据", "class": "通用", "devices": ["mac"], "agents": ["sheet"]},
+    {"id": "booking-entry", "shortName": "订舱入口", "class": "特异性", "devices": ["mac"], "agents": ["booking"]},
+    {"id": "sheet-fill", "shortName": "订舱表", "class": "特异性", "devices": ["mac"], "agents": ["sheet"]},
+    {"id": "track", "shortName": "轨迹查询", "class": "特异性", "devices": ["mac", "linux"], "agents": ["tracking"]}
+  ],
+  "capabilities": [
+    {"id": "C01", "domain": "调度与验收", "name": "需求沟通、分派与验收", "open": "<vault>/能力清单.md"},
+    {"id": "C02", "domain": "订舱", "name": "订舱入口", "open": "<skills>/特异性/booking-entry"},
+    {"id": "C03", "domain": "订舱表", "name": "订舱表产出", "open": "<skills>/特异性/sheet-fill"}
+  ],
+  "paths": [
+    {"id": "P01", "task": "订舱", "steps": ["能力清单", "浏览器", "订舱入口"], "status": "首选"},
+    {"id": "P02", "task": "出订舱表", "steps": ["能力清单", "浏览器", "订舱表", "读单据"], "status": "首选"}
+  ]
+}
