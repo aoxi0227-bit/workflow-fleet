@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill 气球 · 最终形态示意</title>
+<style>
+:root{
+  --general:#2dd4bf; --general-d:#0f766e;
+  --specific:#fbbf24; --specific-d:#c2410c;
+  --demand:#93c5fd; --demand-d:#1e3a8a;
+  --core:#fde68a;
+  --yellow:#facc15;
+  --ink:#e8eefc; --muted:#9fb0d0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:#050814}
+button{font:inherit;cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:rgba(8,12,28,.92);border-bottom:1px solid rgba(148,163,184,.25);z-index:8}
+.topbar h1{font-size:16px;margin:0 6px 0 0;font-weight:700;letter-spacing:.5px}
+.chip{font-size:12px;color:#fde68a;border:1px solid rgba(253,230,138,.45);border-radius:999px;padding:2px 8px}
+.btn{border:1px solid rgba(148,163,184,.45);background:rgba(15,23,42,.7);color:#e8eefc;border-radius:8px;padding:5px 10px;font-size:13px}
+.btn:hover{background:rgba(30,41,59,.95)}
+.btn.on{background:#1d4ed8;border-color:#93c5fd}
+.btn.demo{background:#3b2a12;border-color:#f59e0b;color:#fde68a}
+.btn.parallel{background:#13261f;border-color:#34d399;color:#a7f3d0}
+.btn.parallel.on{background:#047857;color:#ecfdf5}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-left:auto}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.lg-demand{background:#60a5fa}
+.lg-spec{background:#f59e0b}
+.lg-gen{background:#2dd4bf}
+.lg-core{background:#fde68a;box-shadow:0 0 0 2px #fff inset}
+.lg-stale{background:#facc15;border:2px solid #a16207}
+.main{flex:1;display:flex;min-height:0}
+#dock{width:148px;background:rgba(8,12,28,.88);border-right:1px solid rgba(148,163,184,.22);padding:10px 8px;overflow:auto;z-index:6}
+#dock h2{font-size:13px;margin:0 0 6px}
+#dock p{font-size:11.5px;color:var(--muted);line-height:1.45;margin:0 0 8px}
+.dock-ball{width:92px;height:92px;margin:8px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;
+  color:#042f2e;font-weight:700;font-size:13px;cursor:grab;user-select:none;
+  background:radial-gradient(circle at 32% 28%,#99f6e4 0%,var(--general) 48%,var(--general-d) 100%);
+  box-shadow:inset -8px -10px 16px rgba(0,0,0,.25), inset 6px 8px 12px rgba(255,255,255,.35), 0 8px 16px rgba(0,0,0,.35)}
+#stage{position:relative;flex:1;overflow:hidden;background:
+  radial-gradient(ellipse at 18% 20%,rgba(59,130,246,.22),transparent 42%),
+  radial-gradient(ellipse at 78% 18%,rgba(168,85,247,.16),transparent 40%),
+  radial-gradient(ellipse at 50% 80%,rgba(14,165,233,.12),transparent 46%),
+  #050814}
+#stars{position:absolute;inset:0;pointer-events:none;background-image:
+  radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.8),transparent),
+  radial-gradient(1px 1px at 28% 72%,rgba(255,255,255,.55),transparent),
+  radial-gradient(1.5px 1.5px at 46% 32%,rgba(255,255,255,.7),transparent),
+  radial-gradient(1px 1px at 63% 64%,rgba(255,255,255,.5),transparent),
+  radial-gradient(1px 1px at 81% 22%,rgba(255,255,255,.75),transparent),
+  radial-gradient(1px 1px at 90% 78%,rgba(255,255,255,.45),transparent),
+  radial-gradient(1px 1px at 8% 88%,rgba(255,255,255,.6),transparent),
+  radial-gradient(1.5px 1.5px at 70% 8%,rgba(255,255,255,.65),transparent);
+  background-size:100% 100%}
+#viewport{position:absolute;left:0;top:0;width:1900px;height:1200px;transform-origin:0 0;will-change:transform}
+#edges{position:absolute;left:0;top:0;width:1900px;height:1200px;overflow:visible;pointer-events:none;z-index:1}
+.cluster{position:absolute;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(186,210,255,.55) 0%,rgba(96,165,250,.28) 38%,rgba(59,130,246,.08) 62%,rgba(59,130,246,0) 76%);
+  filter:blur(1px)}
+ .spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(191,219,254,.9);pointer-events:none;z-index:1}
+.cluster.lit{background:radial-gradient(circle,rgba(110,231,183,.42) 0%,rgba(16,185,129,.18) 46%,rgba(16,185,129,0) 72%)}
+.balloon{position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  color:#fff;user-select:none;cursor:grab;z-index:3;padding:8px;
+  box-shadow:inset -10px -12px 20px rgba(0,0,0,.28), inset 8px 10px 16px rgba(255,255,255,.32), 0 10px 22px rgba(0,0,0,.35)}
+.balloon .nm{font-weight:800;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.balloon .sub{font-size:11px;opacity:.92;margin-top:3px}
+.balloon.demand{background:radial-gradient(circle at 32% 28%,#dbeafe 0%,#3b82f6 42%,#1e3a8a 100%);border:2px solid rgba(191,219,254,.7)}
+.balloon.demand .nm{font-size:22px}
+.balloon.specific{background:radial-gradient(circle at 32% 28%,#fde68a 0%,#f59e0b 46%,#c2410c 100%)}
+.balloon.specific .nm{font-size:16px}
+.balloon.general{background:radial-gradient(circle at 32% 28%,#99f6e4 0%,#2dd4bf 46%,#0f766e 100%);color:#042f2e}
+.balloon.core{border:7px solid #fff8e7;box-shadow:0 0 0 4px #5c3b12, inset -10px -12px 20px rgba(0,0,0,.28), inset 8px 10px 16px rgba(255,255,255,.32), 0 0 22px rgba(253,230,138,.45)}
+.balloon.stale{background:radial-gradient(circle at 32% 28%,#fef9c3 0%,#facc15 48%,#ca8a04 100%);color:#422006;border:3px solid #a16207}
+.balloon.selected{outline:3px solid #fff;outline-offset:4px}
+.balloon.drop{outline:4px solid #fde047;outline-offset:3px}
+.balloon.lit{box-shadow:0 0 0 4px #6ee7b7, 0 0 28px 10px rgba(52,211,153,.65), inset -10px -12px 20px rgba(0,0,0,.22), inset 8px 10px 16px rgba(255,255,255,.3)}
+.badge{position:absolute;font-size:11px;font-weight:700;border-radius:999px;padding:2px 7px;border:1.5px solid #fff;white-space:nowrap;z-index:5}
+.badge.core{top:-6px;right:-28px;background:#7c2d12;color:#fff7d6}
+.badge.prefer{top:-18px;right:-22px;left:auto;background:#15803d;color:#fff}
+.badge.old{top:-18px;left:-10px;background:#475569;color:#fff}
+.diffchip{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);background:#fef08a;color:#713f12;border:1px solid #a16207;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;z-index:6}
+.knot{position:absolute;left:50%;bottom:-8px;width:14px;height:12px;transform:translateX(-50%);background:inherit;clip-path:polygon(0 0,100% 0,50% 100%);filter:brightness(.8)}
+#lod{position:absolute;left:12px;bottom:12px;z-index:7;font-size:12px;background:rgba(8,12,28,.86);border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:4px 10px}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:9;background:rgba(15,23,42,.94);border:1px solid #fbbf24;color:#fde68a;border-radius:8px;padding:6px 12px;font-size:13px;display:none;max-width:70%}
+#side{width:300px;background:rgba(8,12,28,.94);border-left:1px solid rgba(148,163,184,.22);display:flex;flex-direction:column;min-height:0;z-index:6}
+#side h2{font-size:16px;margin:0 0 8px}
+.side-body{flex:1;overflow:auto;padding:12px 14px;font-size:13px;line-height:1.6}
+.rule{margin:0 0 8px;padding-left:0}
+.rule b{color:#fde68a}
+.kv{color:#dbeafe}
+.path{font-family:ui-monospace,monospace;font-size:12px;background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.3);border-radius:6px;padding:6px 8px;margin:6px 0}
+.diffbox{background:#422006;border:1px solid #facc15;color:#fef9c3;border-radius:8px;padding:8px;margin-top:8px}
+.arch{font-size:12px;color:#cbd5e1;border-top:1px dashed rgba(148,163,184,.3);margin-top:10px;padding-top:8px}
+.hidden-lod{opacity:0;pointer-events:none}
+body.lod-far .depth2, body.lod-far .depth3, body.lod-far .edge-d2, body.lod-far .edge-d3{opacity:0;pointer-events:none}
+body.lod-mid .depth3, body.lod-mid .edge-d3{opacity:0;pointer-events:none}
+body.lod-far .cluster{opacity:1;filter:blur(8px)}
+body.lod-mid .cluster{opacity:.55}
+body.lod-near .cluster{opacity:.18}
+body.lod-near .spark, body.lod-mid .spark{opacity:.25}
+body.lod-far .spark{opacity:1}
+.balloon, .cluster, line, path{transition:opacity .25s ease}
+</style>
+</head>
+<body class="lod-near">
+<div id="app">
+  <header class="topbar">
+    <h1>Skill 气球 · 最终形态示意</h1>
+    <span class="chip">给人看 · 按钮只演示</span>
+    <button class="btn" data-lod="far">远景星团</button>
+    <button class="btn" data-lod="mid">中间层</button>
+    <button class="btn on" data-lod="near">近景</button>
+    <button class="btn parallel" id="btnParallel">并行需求点亮</button>
+    <button class="btn demo" id="btnNew">人工修改，生成新版</button>
+    <button class="btn demo" id="btnProblem">新版仍有问题</button>
+    <div class="legend">
+      <span><i class="lg-demand"></i>需求大类</span>
+      <span><i class="lg-spec"></i>特异 skill</span>
+      <span><i class="lg-gen"></i>通用 skill</span>
+      <span><i class="lg-core"></i>核心 · 实心边框</span>
+      <span><i class="lg-stale"></i>派生版待对照</span>
+    </div>
+  </header>
+  <div class="main">
+    <aside id="dock">
+      <h2>通用 skill</h2>
+      <p>拖到一个特异 skill 上，会派生出新的特异 skill，并嵌入这份通用内容。agent 按阅读路径打开即可。</p>
+      <div class="dock-ball" data-general="ego">ego浏览器</div>
+      <div class="dock-ball" data-general="awb">读提单</div>
+      <div class="dock-ball" data-general="docs">腾讯文档</div>
+    </aside>
+    <div id="stage">
+      <div id="stars"></div>
+      <div id="viewport">
+        <svg id="edges"></svg>
+      </div>
+      <div id="lod">近景 · 气球和连线全部展开</div>
+      <div id="toast"></div>
+    </div>
+    <aside id="side"><div class="side-body" id="sideBody"></div></aside>
+  </div>
+</div>
+<script>
+const GENERALS = {
+  ego:{name:'ego浏览器', summary:'跨业务浏览器操作：打开网站、填表、点击、截图、抽取页面数据。', content:'通用内容：需要浏览器时默认读 ego浏览器。打开并操作网站、填表、点击、截图、抽取页面数据。'},
+  awb:{name:'读提单', summary:'读航空提单，得到件数、毛重、体积真值。', content:'通用内容：读航空提单，输出件数、毛重、体积真值。不绑定写入目标系统。'},
+  docs:{name:'腾讯文档', summary:'腾讯文档的创建、编辑、读取和搜索。', content:'通用内容：腾讯文档创建、编辑、读取、搜索。'}
+};
+
+let nodes = [
+  {id:'d-d0', depth:1, kind:'demand', name:'D0 订舱', x:430, y:170, r:86, summary:'用户自定义需求大类。从这项需求出发，再往下看特异 skill。', path:'D0 订舱'},
+  {id:'d-iccs', depth:1, kind:'demand', name:'ICCS 查询', x:980, y:160, r:74, parallel:'iccs', summary:'并行需求之一：查货站状态。', path:'ICCS 查询'},
+  {id:'d-icargo', depth:1, kind:'demand', name:'iCargo 订舱', x:1280, y:160, r:74, parallel:'icargo', summary:'并行需求之一。通话里写成「iCloud 订舱」，这里按已有中文简称用 iCargo 订舱。', path:'iCargo 订舱'},
+  {id:'d-mail', depth:1, kind:'demand', name:'邮件收数', x:1580, y:160, r:74, parallel:'mail', summary:'并行需求之一：从邮件收取数据。', path:'邮件收数'},
+
+  {id:'core', depth:2, kind:'specific', name:'DHL订舱入口', x:250, y:500, r:64, core:true, parent:'d-d0', summary:'核心 skill。使用次数到 25、大小长到 150% 后固化，尺寸缩回正常，加实心边框和角标。', path:'D0 订舱 → DHL订舱入口'},
+  {id:'prep-old', depth:3, kind:'specific', name:'DHL数据准备', x:500, y:520, r:58, parent:'d-d0', role:'old', family:'prep', summary:'旧版。同级已有新版，agent 优先用新版。中间层会把这对版本折叠。', path:'D0 订舱 → DHL数据准备（旧版）'},
+  {id:'prep-new', depth:3, kind:'specific', name:'DHL数据准备', x:690, y:520, r:58, parent:'d-d0', role:'new', family:'prep', summary:'人工修改后的新版，标着 agent 优先。中间层会把这对版本折叠。', path:'D0 订舱 → DHL数据准备（新版）'},
+
+  {id:'branch', depth:3, kind:'specific', name:'DHL危险品订舱', x:120, y:820, r:58, parent:'core', branch:true, summary:'从核心 skill 岔出的新枝。新枝连线也加粗。', path:'D0 订舱 → DHL订舱入口 → DHL危险品订舱'},
+  {id:'derived', depth:3, kind:'derived', name:'派生·ego浏览器', x:360, y:840, r:62, parent:'core', stale:true, base:'ego',
+    summary:'通用 skill 拖入核心特异 skill 后派生的新特异 skill，已嵌入 ego浏览器。',
+    embedded:'内嵌通用内容：需要浏览器时默认读 ego浏览器。打开并操作网站、填表、点击、截图、抽取页面数据。',
+    path:'D0 订舱 → DHL订舱入口 → 派生·ego浏览器',
+    diff:'基准 ego浏览器 已更新：补充「登录后截图留证」。派生版仍是拖入时的那份，尚未并入。点开可对照，不自动覆盖。'},
+
+  {id:'iccs', depth:2, kind:'specific', name:'ICCS货站', x:980, y:500, r:60, parent:'d-iccs', parallel:'iccs', summary:'查深圳机场国际货站状态：已飞、已入仓、未入仓。', path:'ICCS 查询 → ICCS货站'},
+  {id:'icargo', depth:2, kind:'specific', name:'iCargo订舱', x:1280, y:500, r:60, parent:'d-icargo', parallel:'icargo', summary:'DHL iCargo 浏览器实操订舱。', path:'iCargo 订舱 → iCargo订舱'},
+  {id:'mail', depth:2, kind:'specific', name:'航空邮件', x:1500, y:500, r:56, parent:'d-mail', parallel:'mail', summary:'航空英文邮件草稿，并保存到邮箱草稿。', path:'邮件收数 → 航空邮件'},
+  {id:'ci', depth:2, kind:'specific', name:'CI邮件', x:1680, y:500, r:52, parent:'d-mail', parallel:'mail', summary:'中华航空英文邮件草稿。', path:'邮件收数 → CI邮件'}
+];
+
+let edges = [
+  {id:'e-core', from:'d-d0', to:'core', style:'weld', depth:2},
+  {id:'e-old', from:'d-d0', to:'prep-old', style:'normal', depth:3},
+  {id:'e-new', from:'d-d0', to:'prep-new', style:'normal', depth:3},
+  {id:'e-branch', from:'core', to:'branch', style:'branch', depth:3},
+  {id:'e-derived', from:'core', to:'derived', style:'normal', depth:3},
+  {id:'e-iccs', from:'d-iccs', to:'iccs', style:'normal', depth:2, parallel:'iccs'},
+  {id:'e-icargo', from:'d-icargo', to:'icargo', style:'normal', depth:2, parallel:'icargo'},
+  {id:'e-mail', from:'d-mail', to:'mail', style:'normal', depth:2, parallel:'mail'},
+  {id:'e-ci', from:'d-mail', to:'ci', style:'normal', depth:2, parallel:'mail'}
+];
+
+const archive = [];
+let selected = null;
+let parallelOn = false;
+let cam = {x:0, y:0, s:1};
+let lod = 'near';
+
+const viewport = document.getElementById('viewport');
+const edgesSvg = document.getElementById('edges');
+const stage = document.getElementById('stage');
+
+function nodeById(id){ return nodes.find(n=>n.id===id); }
+
+function applyCam(){
+  viewport.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`;
+  const label = lod==='far' ? '远景 · 需求大类收成星团' : lod==='mid' ? '中间层 · 更深的新枝、派生和版本已折叠' : '近景 · 气球和连线全部展开';
+  document.getElementById('lod').textContent = label + ' · ' + Math.round(cam.s*100) + '%';
+}
+
+function setLod(next, rescale){
+  lod = next;
+  document.body.classList.remove('lod-far','lod-mid','lod-near');
+  document.body.classList.add('lod-'+next);
+  document.querySelectorAll('[data-lod]').forEach(b=>b.classList.toggle('on', b.dataset.lod===next));
+  if(rescale){
+    const rect = stage.getBoundingClientRect();
+    fitView(next);
+  }
+  applyCam();
+}
+
+
+function fitView(level){
+  const rect = stage.getBoundingClientRect();
+  const pad = 36;
+  let pts = nodes.filter(n=> level==='far' ? n.depth===1 : level==='mid' ? n.depth<=2 : true);
+  const minx=Math.min(...pts.map(n=>n.x-n.r))-80;
+  const maxx=Math.max(...pts.map(n=>n.x+n.r))+80;
+  const miny=Math.min(...pts.map(n=>n.y-n.r))-40;
+  const maxy=Math.max(...pts.map(n=>n.y+n.r))+70;
+  const sx=(rect.width-pad*2)/(maxx-minx);
+  const sy=(rect.height-pad*2)/(maxy-miny);
+  cam.s=Math.min(sx,sy,1.35);
+  cam.x = pad - minx*cam.s + (rect.width-pad*2 - (maxx-minx)*cam.s)/2;
+  cam.y = pad - miny*cam.s + (rect.height-pad*2 - (maxy-miny)*cam.s)/2;
+}
+
+function lodFromScale(s){
+  if(s < 0.55) return 'far';
+  if(s < 0.86) return 'mid';
+  return 'near';
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.style.display='none', 3200);
+}
+
+function renderClusters(){
+  viewport.querySelectorAll('.cluster,.spark').forEach(el=>el.remove());
+  nodes.filter(n=>n.depth===1).forEach(d=>{
+    const el = document.createElement('div');
+    el.className = 'cluster' + (parallelOn && d.parallel ? ' lit':'');
+    const R = d.r * 2.35;
+    el.style.left = (d.x-R)+'px';
+    el.style.top = (d.y-R)+'px';
+    el.style.width = (R*2)+'px';
+    el.style.height = (R*2)+'px';
+    viewport.appendChild(el);
+    const sparks=[[-1.5,-0.7],[1.4,-0.9],[-1.2,1.1],[1.6,0.8],[0.2,-1.7],[-0.3,1.6],[1.8,-0.2]];
+    sparks.forEach(([sx,sy],i)=>{
+      const s=document.createElement('div');
+      s.className='spark';
+      const sz=3+(i%3);
+      s.style.width=sz+'px'; s.style.height=sz+'px';
+      s.style.left=(d.x + sx*d.r)+'px';
+      s.style.top=(d.y + sy*d.r)+'px';
+      viewport.appendChild(s);
+    });
+  });
+}
+
+function renderNodes(){
+  viewport.querySelectorAll('.balloon').forEach(el=>el.remove());
+  nodes.forEach(n=>{
+    const el = document.createElement('div');
+    el.className = 'balloon depth'+n.depth+' '+n.kind + (n.core?' core':'') + (n.stale?' stale':'') + (selected===n.id?' selected':'');
+    if(parallelOn && n.parallel) el.classList.add('lit');
+    el.dataset.id = n.id;
+    el.style.width = (n.r*2)+'px';
+    el.style.height = (n.r*2)+'px';
+    el.style.left = (n.x-n.r)+'px';
+    el.style.top = (n.y-n.r)+'px';
+    let sub = '';
+    if(n.kind==='demand') sub = '需求大类';
+    else if(n.core) sub = '已固化 · 正常大小';
+    else if(n.role==='new') sub = '新版';
+    else if(n.role==='old') sub = '旧版';
+    else if(n.kind==='derived') sub = '内嵌通用';
+    else if(n.branch) sub = '新枝';
+    el.innerHTML = `<div class="nm">${n.name}</div>${sub?`<div class="sub">${sub}</div>`:''}<i class="knot"></i>`;
+    if(n.core){
+      const b=document.createElement('span'); b.className='badge core'; b.textContent='核心'; el.appendChild(b);
+    }
+    if(n.role==='new'){
+      const b=document.createElement('span'); b.className='badge prefer'; b.textContent='agent 优先'; el.appendChild(b);
+    }
+    if(n.role==='old'){
+      const b=document.createElement('span'); b.className='badge old'; b.textContent='旧版'; el.appendChild(b);
+    }
+    if(n.stale){
+      const c=document.createElement('button');
+      c.className='diffchip';
+      c.textContent='diff 摘要';
+      c.addEventListener('click', ev=>{ev.stopPropagation(); selected=n.id; render(); showSide(n, true);});
+      el.appendChild(c);
+    }
+    el.addEventListener('pointerdown', ev=>startNodeDrag(ev, n));
+    viewport.appendChild(el);
+  });
+}
+
+function edgeGeom(a,b){
+  const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+  const ux=dx/len, uy=dy/len;
+  return {x1:a.x+ux*a.r, y1:a.y+uy*a.r, x2:b.x-ux*b.r, y2:b.y-uy*b.r};
+}
+
+function renderEdges(){
+  const parts = [];
+  edges.forEach(e=>{
+    const a=nodeById(e.from), b=nodeById(e.to);
+    if(!a||!b) return;
+    const g=edgeGeom(a,b);
+    const depthClass = 'edge-d'+e.depth;
+    let stroke='#64748b', width=2.2, opacity=.85;
+    if(e.style==='weld'){ stroke='#f3e0b5'; width=12; opacity=1; }
+    if(e.style==='branch'){ stroke='#e7c98a'; width=9; opacity=1; }
+    const lit = parallelOn && e.parallel;
+    if(lit){ stroke='#34d399'; width=Math.max(width, 7); opacity=1; }
+    if(e.style==='weld'){
+      parts.push(`<line class="${depthClass}" x1="${g.x1}" y1="${g.y1}" x2="${g.x2}" y2="${g.y2}" stroke="#3f2a12" stroke-width="${width+6}" stroke-linecap="round" opacity="${opacity}"/>`);
+    }
+    parts.push(`<line class="${depthClass}" x1="${g.x1}" y1="${g.y1}" x2="${g.x2}" y2="${g.y2}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"/>`);
+  });
+  edgesSvg.innerHTML = parts.join('');
+}
+
+function rulesHtml(){
+  return `<h2>九条示意规则</h2>
+  <p class="rule"><b>1.</b> 第一层是用户自定义的需求大类，例如「D0 订舱」，从需求出发。</p>
+  <p class="rule"><b>2.</b> 大类下面是特异 skill 气球，名称用中文简称，例如「ego浏览器」这种叫法。</p>
+  <p class="rule"><b>3.</b> 核心 skill 长到 150% 后固化，缩回正常大小，加实心边框和「核心」角标。连到它的线加粗、加深，像焊死。</p>
+  <p class="rule"><b>4.</b> 新 skill 从核心 skill 岔出，形成新枝。新枝连线也加粗。</p>
+  <p class="rule"><b>5.</b> 从左侧把通用 skill 拖进一个特异 skill，会派生新的特异 skill，嵌入通用内容。agent 读这条路径即可。</p>
+  <p class="rule"><b>6.</b> 基准通用 skill 更新后，派生版标黄，并挂 diff 摘要。点「diff 摘要」可查看，不自动覆盖。</p>
+  <p class="rule"><b>7.</b> 并行需求 ICCS 查询、iCargo 订舱、邮件收数，三条路径可以同时点亮。</p>
+  <p class="rule"><b>8.</b> 星云缩放：远景里大类收成星团；拉近后展开气球和连线；中间层会把更深的新枝、派生和版本折叠。</p>
+  <p class="rule"><b>9.</b> 「人工修改，生成新版」和「新版仍有问题」只是页面演示，不改真实 skill 文件。同一级版本最多两个。</p>`;
+}
+
+function showSide(n, openDiff){
+  const box = document.getElementById('sideBody');
+  if(!n){ box.innerHTML = rulesHtml(); return; }
+  let html = `<h2>${n.name}</h2>`;
+  html += `<div class="kv">阅读路径</div><div class="path">${n.path||''}</div>`;
+  html += `<p>${n.summary||''}</p>`;
+  if(n.core) html += `<p>外观：正常大小，实心边框，角标「核心」。从需求大类连过来的线是焊死的粗线。</p>`;
+  if(n.embedded) html += `<div class="kv">嵌入的通用内容</div><p>${n.embedded}</p>`;
+  if(n.stale || openDiff){
+    html += `<div class="diffbox"><b>diff 摘要</b><br>${n.diff||'暂无差异摘要。'}</div>`;
+  }
+  if(archive.length){
+    html += `<div class="arch"><b>归档（演示）</b>` + archive.map(a=>`<div>${a}</div>`).join('') + `</div>`;
+  }
+  box.innerHTML = html;
+}
+
+function render(){
+  renderClusters();
+  renderEdges();
+  renderNodes();
+  showSide(selected?nodeById(selected):null, false);
+}
+
+function siblingsOfFamily(parentId, family){
+  return nodes.filter(n=>n.parent===parentId && n.family===family);
+}
+
+document.getElementById('btnNew').onclick = ()=>{
+  const n = selected && nodeById(selected);
+  if(!n || n.kind==='demand'){ toast('先点选一个特异 skill，再生成新版。'); return; }
+  const family = n.family || n.id;
+  const parent = n.parent;
+  const group = nodes.filter(x=>x.parent===parent && (x.family===family || x.id===family));
+  if(group.length>=2){ toast('同一级已经有旧版和新版，不能再生成第三个版本。'); return; }
+  n.family = family;
+  if(!n.role) n.role='old';
+  const copy = {
+    id: family+'-new-'+Date.now(),
+    depth: Math.max(2, n.depth),
+    kind: n.kind==='derived'?'derived':'specific',
+    name: n.name,
+    x: n.x + n.r*2 + 36,
+    y: n.y + 20,
+    r: n.r,
+    parent,
+    role:'new',
+    family,
+    summary:'人工修改后生成的新版。agent 优先使用这一版。',
+    path: n.path + '（新版）'
+  };
+  nodes.push(copy);
+  edges.push({id:'e-'+copy.id, from:parent, to:copy.id, style:'normal', depth:copy.depth});
+  selected = copy.id;
+  render();
+  toast('已在同级生成新版，标着 agent 优先。这是演示，不改真实文件。');
+};
+
+document.getElementById('btnProblem').onclick = ()=>{
+  const n = selected && nodeById(selected);
+  if(!n){ toast('先点选新版气球。'); return; }
+  const family = n.family;
+  const group = nodes.filter(x=>x.family===family);
+  const oldN = group.find(x=>x.role==='old');
+  const newN = group.find(x=>x.role==='new');
+  if(!oldN || !newN){ toast('这一组还没有旧版和新版这一对。先点「人工修改，生成新版」。'); return; }
+  archive.push(`归档旧版「${oldN.name}」· 溯源软链：归档/${oldN.name}-旧版`);
+  oldN.summary = newN.summary;
+  oldN.name = newN.name;
+  newN.role = 'new';
+  newN.summary = '覆盖之后重新标成下一次的新版。同级仍只有两个气球。';
+  selected = newN.id;
+  render();
+  toast('旧版已归档并留下溯源软链。当前新版内容覆盖到旧气球，这个新版改成下一次的新版。演示而已。');
+};
+
+document.getElementById('btnParallel').onclick = ()=>{
+  parallelOn = !parallelOn;
+  document.getElementById('btnParallel').classList.toggle('on', parallelOn);
+  render();
+  toast(parallelOn ? 'ICCS 查询、iCargo 订舱、邮件收数三条路径同时点亮。' : '已取消并行点亮。');
+};
+
+document.querySelectorAll('[data-lod]').forEach(b=>{
+  b.onclick = ()=>setLod(b.dataset.lod, true);
+});
+
+// pan / zoom
+let panning=null;
+stage.addEventListener('pointerdown', ev=>{
+  if(ev.target.closest('.balloon') || ev.target.closest('.diffchip')) return;
+  panning = {x:ev.clientX, y:ev.clientY, cx:cam.x, cy:cam.y};
+  stage.setPointerCapture(ev.pointerId);
+});
+stage.addEventListener('pointermove', ev=>{
+  if(!panning) return;
+  cam.x = panning.cx + (ev.clientX-panning.x);
+  cam.y = panning.cy + (ev.clientY-panning.y);
+  applyCam();
+});
+stage.addEventListener('pointerup', ()=>panning=null);
+stage.addEventListener('wheel', ev=>{
+  ev.preventDefault();
+  const rect = stage.getBoundingClientRect();
+  const mx = ev.clientX-rect.left, my = ev.clientY-rect.top;
+  const before = cam.s;
+  const factor = ev.deltaY<0 ? 1.08 : 1/1.08;
+  cam.s = Math.min(1.8, Math.max(0.28, cam.s*factor));
+  const wx = (mx-cam.x)/before, wy=(my-cam.y)/before;
+  cam.x = mx - wx*cam.s;
+  cam.y = my - wy*cam.s;
+  const next = lodFromScale(cam.s);
+  if(next!==lod) setLod(next, false);
+  else applyCam();
+},{passive:false});
+
+// node drag within canvas (reposition) + select
+function startNodeDrag(ev, n){
+  if(ev.target.closest('.diffchip')) return;
+  ev.stopPropagation();
+  selected = n.id;
+  render();
+  const start = {x:ev.clientX, y:ev.clientY, nx:n.x, ny:n.y};
+  function move(e){
+    n.x = start.nx + (e.clientX-start.x)/cam.s;
+    n.y = start.ny + (e.clientY-start.y)/cam.s;
+    renderClusters(); renderEdges();
+    const el = viewport.querySelector(`.balloon[data-id="${n.id}"]`);
+    if(el){ el.style.left=(n.x-n.r)+'px'; el.style.top=(n.y-n.r)+'px'; }
+  }
+  function up(){
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+  }
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+}
+
+// dock drag general onto specific
+let ghost=null, dragGeneral=null;
+document.querySelectorAll('.dock-ball').forEach(el=>{
+  el.addEventListener('pointerdown', ev=>{
+    dragGeneral = el.dataset.general;
+    ghost = el.cloneNode(true);
+    ghost.style.position='fixed';
+    ghost.style.pointerEvents='none';
+    ghost.style.zIndex=20;
+    ghost.style.margin='0';
+    document.body.appendChild(ghost);
+    moveGhost(ev);
+    window.addEventListener('pointermove', moveGhost);
+    window.addEventListener('pointerup', dropGeneral);
+  });
+});
+function moveGhost(ev){
+  if(!ghost) return;
+  ghost.style.left=(ev.clientX-46)+'px';
+  ghost.style.top=(ev.clientY-46)+'px';
+  document.querySelectorAll('.balloon.drop').forEach(b=>b.classList.remove('drop'));
+  const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+  const ball = hit && hit.closest('.balloon');
+  if(ball){
+    const n=nodeById(ball.dataset.id);
+    if(n && n.kind!=='demand') ball.classList.add('drop');
+  }
+}
+function dropGeneral(ev){
+  window.removeEventListener('pointermove', moveGhost);
+  window.removeEventListener('pointerup', dropGeneral);
+  if(ghost){ ghost.remove(); ghost=null; }
+  document.querySelectorAll('.balloon.drop').forEach(b=>b.classList.remove('drop'));
+  const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+  const ball = hit && hit.closest('.balloon');
+  const g = GENERALS[dragGeneral];
+  dragGeneral=null;
+  if(!ball || !g) return;
+  const target = nodeById(ball.dataset.id);
+  if(!target || target.kind==='demand'){ toast('请拖到特异 skill 上，不要拖到需求大类。'); return; }
+  const id = 'derived-'+Date.now();
+  const derived = {
+    id, depth:3, kind:'derived', name:'派生·'+g.name,
+    x: target.x + 40, y: target.y + target.r + 150, r:68,
+    parent: target.id, base: Object.keys(GENERALS).find(k=>GENERALS[k]===g),
+    stale:false,
+    summary:'由通用 skill「'+g.name+'」拖入「'+target.name+'」后派生的新特异 skill。',
+    embedded:'内嵌'+g.content,
+    path: (target.path||target.name) + ' → 派生·' + g.name
+  };
+  nodes.push(derived);
+  edges.push({id:'e-'+id, from:target.id, to:id, style: target.core?'branch':'normal', depth:3});
+  selected = id;
+  setLod('near', false);
+  render();
+  toast('已派生「'+derived.name+'」，嵌入通用内容。agent 读路径：'+derived.path);
+}
+
+const hash=(location.hash||'').replace('#','');
+if(hash==='far'||hash==='mid'||hash==='near') setLod(hash,true); else setLod('near', true);
+if(hash==='parallel'){ parallelOn=true; document.getElementById('btnParallel').classList.add('on'); setLod('near', true); }
+render();
+</script>
+</body>
+</html>
